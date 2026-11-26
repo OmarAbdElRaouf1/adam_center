@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:the_one_test/core/constant/app_colors.dart';
 import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class ScannerOverlay extends CustomPainter {
