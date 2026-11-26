@@ -4,6 +4,7 @@ import 'package:the_one_test/core/models/item_model.dart';
 import 'package:the_one_test/core/widgets/custom_snack_bar.dart';
 import 'package:the_one_test/features/favorites/data/datasource/local_favorites_store.dart';
 import 'package:the_one_test/features/favorites/presentation/manager/favorite_bloc/favorite_bloc.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 /// A heart icon that toggles a product's favorite state through
 /// [FavoriteBloc]. It only flips what it displays once the server confirms
@@ -64,27 +65,37 @@ class _FavoriteToggleButtonState extends State<FavoriteToggleButton> {
           ToggleFavorite(widget.productId, _isFavorite),
         ),
         child: AnimatedScale(
-          scale: _pressed ? 0.8 : 1.0,
+          scale: _pressed ? 0.78 : 1.0,
           duration: const Duration(milliseconds: 100),
           curve: Curves.easeOut,
           child: Container(
-            padding: EdgeInsets.all(5.w),
+            padding: EdgeInsets.all(7.w),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: context.palette.surface.withValues(alpha: 0.92),
               shape: BoxShape.circle,
-              boxShadow: AppShadows.card(context),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 10.r,
+                  offset: Offset(0, 3.h),
+                ),
+              ],
             ),
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
+              duration: const Duration(milliseconds: 420),
               switchInCurve: Curves.elasticOut,
               switchOutCurve: Curves.easeIn,
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, child: child),
               child: Icon(
-                _isFavorite ? Icons.favorite : Icons.favorite_border,
+                _isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
                 key: ValueKey(_isFavorite),
-                color: _isFavorite ? Colors.red : AppColors.primaryColor,
-                size: widget.size ?? 20.sp,
+                color: _isFavorite
+                    ? context.palette.danger
+                    : context.palette.ink,
+                size: widget.size ?? 19.sp,
               ),
             ),
           ),

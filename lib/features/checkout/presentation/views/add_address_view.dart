@@ -9,6 +9,7 @@ import 'package:the_one_test/features/auth/presentation/widgets/location_dropdow
 import 'package:the_one_test/features/checkout/presentation/manager/add_address_bloc/add_address_bloc.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_button.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 class AddAddressView extends StatelessWidget {
   const AddAddressView({super.key});
@@ -101,76 +102,89 @@ class _AddAddressFormState extends State<_AddAddressForm> {
         title: 'Add Address'.tr(),
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 80.h),
+          padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 80.h),
           child: Form(
             key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LocationDropdowns(
-                  onSelectionChanged: (governorate, district) {
-                    setState(() {
-                      _governorate = governorate;
-                      _district = district;
-                    });
-                  },
+            child: Reveal(
+              child: StoreCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    StoreSectionLabel('Address'.tr()),
+                    Gap(18.h),
+                    LocationDropdowns(
+                      onSelectionChanged: (governorate, district) {
+                        setState(() {
+                          _governorate = governorate;
+                          _district = district;
+                        });
+                      },
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'Street'.tr(),
+                      prefixIcon: Icons.signpost_outlined,
+                      controller: streetController,
+                      validator: Validators.validateEmpty,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'House Number'.tr(),
+                      prefixIcon: Icons.home_outlined,
+                      controller: houseController,
+                      validator: Validators.validateEmpty,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'Block'.tr(),
+                      prefixIcon: Icons.apartment_outlined,
+                      controller: blockController,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'Floor'.tr(),
+                      prefixIcon: Icons.layers_outlined,
+                      controller: floorController,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'Apartment'.tr(),
+                      prefixIcon: Icons.door_front_door_outlined,
+                      controller: apartmentController,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(16.h),
+                    CustomTextFormField(
+                      hintText: 'Notes'.tr(),
+                      prefixIcon: Icons.sticky_note_2_outlined,
+                      controller: notesController,
+                      borderColor: context.palette.border,
+                      prefixIconColor: context.palette.gold,
+                    ),
+                    Gap(28.h),
+                    BlocBuilder<AddAddressBloc, BaseState<void>>(
+                      builder: (context, state) {
+                        final isSaving = state.isLoading;
+                        return StoreButton(
+                          label: 'Save Address'.tr(),
+                          icon: Icons.check_rounded,
+                          isLoading: isSaving,
+                          onPressed: _save,
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'Street'.tr(),
-                  controller: streetController,
-                  validator: Validators.validateEmpty,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'House Number'.tr(),
-                  controller: houseController,
-                  validator: Validators.validateEmpty,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'Block'.tr(),
-                  controller: blockController,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'Floor'.tr(),
-                  controller: floorController,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'Apartment'.tr(),
-                  controller: apartmentController,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(16.h),
-                CustomTextFormField(
-                  hintText: 'Notes'.tr(),
-                  controller: notesController,
-                  borderColor: Colors.grey.shade300,
-                  prefixIconColor: AppColors.primaryColor,
-                ),
-                Gap(28.h),
-                BlocBuilder<AddAddressBloc, BaseState<void>>(
-                  builder: (context, state) {
-                    final isSaving = state.isLoading;
-                    return StoreButton(
-                      label: 'Save Address'.tr(),
-                      isLoading: isSaving,
-                      onPressed: _save,
-                    );
-                  },
-                ),
-              ],
+              ),
             ),
           ),
         ),

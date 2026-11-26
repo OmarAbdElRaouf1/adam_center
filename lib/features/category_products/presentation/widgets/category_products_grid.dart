@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
-import 'package:the_one_test/core/widgets/empty_state_widget.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_feedback.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_list_view_item.dart';
-import 'package:the_one_test/features/product_details/presentation/views/product_details_view.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 class CategoryProductsGrid extends StatelessWidget {
   const CategoryProductsGrid({
@@ -24,9 +24,17 @@ class CategoryProductsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) {
-      return EmptyStateWidget(
-        icon: Icons.no_food_outlined,
-        message: 'No products yet'.tr(),
+      final empty = StoreEmptyState(
+        icon: Icons.inventory_2_outlined,
+        title: 'No products yet'.tr(),
+      );
+      // Inside another scroll view (shrinkWrap) a second scrollable would
+      // get unbounded height, so the state is placed as is.
+      if (shrinkWrap) return empty;
+      return SingleChildScrollView(
+        controller: controller,
+        physics: physics,
+        child: empty,
       );
     }
 
@@ -46,19 +54,22 @@ class CategoryProductsGrid extends StatelessWidget {
           itemCount: rowCount,
           separatorBuilder: (_, _) => Gap(14.h),
           itemBuilder: (context, row) {
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var col = 0; col < columns; col++) ...[
-                    if (col > 0) Gap(14.w),
-                    Expanded(
-                      child: row * columns + col < products.length
-                          ? _buildItem(context, products[row * columns + col])
-                          : const SizedBox.shrink(),
-                    ),
+            return Reveal(
+              index: row,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var col = 0; col < columns; col++) ...[
+                      if (col > 0) Gap(14.w),
+                      Expanded(
+                        child: row * columns + col < products.length
+                            ? _buildItem(context, products[row * columns + col])
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             );
           },
@@ -68,13 +79,6 @@ class CategoryProductsGrid extends StatelessWidget {
   }
 
   Widget _buildItem(BuildContext context, Map<String, String> product) {
-    return HomeListViewItem(
-      key: ValueKey(product['id']),
-      product: product,
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => ProductDetailsView(product: product)),
-      ),
-    );
+    return HomeListViewItem(key: ValueKey(product['id']), product: product);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 enum ProductSort {
   newest('Newest'),
@@ -67,10 +68,7 @@ Future<void> showProductSortSheet(
               ListTile(
                 title: Text(sort.labelKey.tr()),
                 trailing: sort == current
-                    ? const Icon(
-                        Icons.check_rounded,
-                        color: AppColors.primaryColor,
-                      )
+                    ? Icon(Icons.check_rounded, color: context.palette.gold)
                     : null,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -97,37 +95,44 @@ class ProductSortField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.chip.r),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.chip.r),
-          onTap: () => showProductSortSheet(
-            context,
-            current: value,
-            onSelected: onChanged,
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    value.labelKey.tr(),
-                    style: TextStyle(fontSize: 16.sp),
-                  ),
+    final palette = context.palette;
+    return SizedBox(
+      height: 42.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        physics: const BouncingScrollPhysics(),
+        itemCount: ProductSort.values.length,
+        separatorBuilder: (_, _) => SizedBox(width: 8.w),
+        itemBuilder: (context, index) {
+          final sort = ProductSort.values[index];
+          final selected = sort == value;
+          return Pressable(
+            onTap: () => onChanged(sort),
+            scale: 0.93,
+            child: AnimatedContainer(
+              duration: StoreMotion.medium,
+              curve: StoreMotion.curve,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? palette.cta : palette.surface,
+                borderRadius: BorderRadius.circular(21.r),
+                border: Border.all(
+                  color: selected ? palette.cta : palette.border,
                 ),
-                Icon(
-                  Icons.arrow_drop_down_rounded,
-                  color: AppColors.primaryColor,
-                  size: 28.sp,
+              ),
+              child: Text(
+                sort.labelKey.tr(),
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? palette.onCta : palette.muted,
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

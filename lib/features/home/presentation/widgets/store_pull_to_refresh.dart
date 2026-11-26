@@ -1,5 +1,6 @@
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/core/widgets/pull_to_refresh.dart';
+import 'package:the_one_test/features/internet/presentation/widgets/on_reconnect.dart';
 
 /// The app's pull-to-refresh (core [PullToRefresh]) set up for the store
 /// pages: the indicator sits under the header ([topInset] is the space the
@@ -21,18 +22,22 @@ class StorePullToRefresh extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PullToRefresh(
-      topPadding: topInset + 44.h,
-      // Never let a failed refresh throw into PullToRefresh — it would never
-      // clear its refreshing state and the indicator would spin forever.
-      onRefresh: () async {
-        try {
-          await onRefresh();
-        } catch (_) {}
-      },
-      builder: (controller) => NotificationListener<ScrollNotification>(
-        onNotification: (n) => n.metrics.axis == Axis.horizontal,
-        child: builder(controller),
+    // Reload on its own as well once the internet is back.
+    return OnReconnect(
+      onReconnect: () => onRefresh().catchError((_) {}),
+      child: PullToRefresh(
+        topPadding: topInset + 44.h,
+        // Never let a failed refresh throw into PullToRefresh — it would never
+        // clear its refreshing state and the indicator would spin forever.
+        onRefresh: () async {
+          try {
+            await onRefresh();
+          } catch (_) {}
+        },
+        builder: (controller) => NotificationListener<ScrollNotification>(
+          onNotification: (n) => n.metrics.axis == Axis.horizontal,
+          child: builder(controller),
+        ),
       ),
     );
   }

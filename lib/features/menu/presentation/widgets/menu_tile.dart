@@ -1,5 +1,6 @@
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class MenuTile extends StatelessWidget {
   const MenuTile({
@@ -35,7 +36,7 @@ class MenuTile extends StatelessWidget {
                 width: context.screenWidth * 0.12,
                 height: context.screenWidth * 0.12,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
+                  color: context.palette.gold,
                   borderRadius: BorderRadius.circular(AppRadius.badge.r),
                 ),
                 child: Icon(icon, color: Colors.white, size: 24.sp),

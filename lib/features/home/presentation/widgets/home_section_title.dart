@@ -1,6 +1,9 @@
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
+/// Section heading: bold title over a short gold stroke, with an optional
+/// "See all" pill on the end side.
 class HomeSectionTitle extends StatelessWidget {
   const HomeSectionTitle({
     super.key,
@@ -12,45 +15,76 @@ class HomeSectionTitle extends StatelessWidget {
 
   final String title;
   final EdgeInsetsGeometry? padding;
-
-  /// Optional underlined link after the line (e.g. "View all").
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Padding(
-      padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w),
+      padding: padding ?? EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
-            title,
-            style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
-          ),
-          Gap(16.w),
           Expanded(
-            child: Divider(
-              thickness: 1,
-              color: AppColors.primaryColor.withValues(alpha: 0.25),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 21.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                    height: 1.3,
+                    color: palette.ink,
+                  ),
+                ),
+                Gap(6.h),
+                Container(
+                  width: 34.w,
+                  height: 3.h,
+                  decoration: BoxDecoration(
+                    gradient: palette.accentGradient,
+                    borderRadius: BorderRadius.circular(3.r),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (actionLabel != null) ...[
-            Gap(16.w),
-            GestureDetector(
+          if (actionLabel != null)
+            Pressable(
               onTap: onAction,
-              child: Text(
-                actionLabel!,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  color: AppColors.primaryColor.withValues(alpha: 0.75),
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColors.primaryColor.withValues(
-                    alpha: 0.75,
-                  ),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+                decoration: BoxDecoration(
+                  color: palette.goldSoft,
+                  borderRadius: BorderRadius.circular(30.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      actionLabel!,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: palette.gold,
+                      ),
+                    ),
+                    Gap(4.w),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15.sp,
+                      color: palette.gold,
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
         ],
       ),
     );

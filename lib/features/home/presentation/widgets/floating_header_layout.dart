@@ -27,30 +27,22 @@ class _FloatingHeaderLayoutState extends State<FloatingHeaderLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final statusBar = MediaQuery.paddingOf(context).top;
-
     return Stack(
       children: [
-        Positioned.fill(
-          child: widget.bodyBuilder(context, statusBar + _headerHeight),
-        ),
+        Positioned.fill(child: widget.bodyBuilder(context, _headerHeight)),
         Positioned(
-          top: statusBar,
+          top: 0,
           left: 0,
           right: 0,
-          // The header sits below the status bar already, so it shouldn't
-          // pad for it again.
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: _MeasureHeight(
-              onChanged: (height) {
-                if (height != _headerHeight) {
-                  setState(() => _headerHeight = height);
-                }
-              },
-              child: widget.header,
-            ),
+          // The header pads for the status bar itself, so its frosted glass
+          // also covers the content scrolling under the status bar.
+          child: _MeasureHeight(
+            onChanged: (height) {
+              if (height != _headerHeight) {
+                setState(() => _headerHeight = height);
+              }
+            },
+            child: widget.header,
           ),
         ),
       ],

@@ -8,7 +8,8 @@ import 'package:the_one_test/features/category_products/presentation/manager/cat
 import 'package:the_one_test/features/category_products/presentation/manager/sub_category_bloc/sub_category_bloc.dart';
 import 'package:the_one_test/features/category_products/presentation/views/category_products_view.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_section_title.dart';
-import 'package:the_one_test/features/home/presentation/widgets/store_breadcrumb.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_category_circles.dart';
 
 class CategoriesSidebarLayout extends StatelessWidget {
@@ -114,16 +115,14 @@ class _CategoriesSidebarLayoutViewState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Gap(widget.topInset + 20.h),
-                    StoreBreadcrumb(current: title),
-                    Gap(14.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    AnimatedSwitcher(
+                      duration: StoreMotion.medium,
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(opacity: animation, child: child),
+                      child: StorePageTitle(
+                        key: ValueKey(title),
+                        title: title,
+                        parent: 'Categories'.tr(),
                       ),
                     ),
                     Gap(20.h),
@@ -159,22 +158,28 @@ class _CategoriesSidebarLayoutViewState
                     }
                     final subCategories = subState.items;
                     return _SubCategoryGrid(
+                      // New key per parent so the tiles cascade in again.
+                      key: ValueKey(parents[selectedIndex].id),
                       itemCount: subCategories.length,
                       itemBuilder: (context, index, size) {
                         final sub = subCategories[index];
-                        return StoreCategoryCircle(
-                          size: size,
-                          data: StoreCircleItemData(
-                            title: sub.title,
-                            image: sub.image,
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => CategoryProductsView(
-                                subCategory: sub,
-                                siblings: subCategories,
-                                parentTitle: parents[selectedIndex].title,
+                        return Reveal(
+                          index: index,
+                          child: StoreCategoryCircle(
+                            withRing: false,
+                            size: size,
+                            data: StoreCircleItemData(
+                              title: sub.title,
+                              image: sub.image,
+                            ),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CategoryProductsView(
+                                  subCategory: sub,
+                                  siblings: subCategories,
+                                  parentTitle: parents[selectedIndex].title,
+                                ),
                               ),
                             ),
                           ),
@@ -196,7 +201,11 @@ class _CategoriesSidebarLayoutViewState
 
 /// Three-column sliver grid of round subcategory tiles.
 class _SubCategoryGrid extends StatelessWidget {
-  const _SubCategoryGrid({required this.itemCount, required this.itemBuilder});
+  const _SubCategoryGrid({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
 
   final int itemCount;
   final Widget Function(BuildContext context, int index, double size)
@@ -214,7 +223,7 @@ class _SubCategoryGrid extends StatelessWidget {
           crossAxisCount: 3,
           crossAxisSpacing: 16.w,
           mainAxisSpacing: 16.h,
-          mainAxisExtent: size + 44.h,
+          mainAxisExtent: size + 40.h,
         ),
         itemBuilder: (context, index) => itemBuilder(context, index, size),
       ),
@@ -234,7 +243,7 @@ class _SubCategoryGridShimmer extends StatelessWidget {
         child: BlockShimmer(
           width: size,
           height: size,
-          borderRadius: BorderRadius.circular(size),
+          borderRadius: BorderRadius.circular(size * 0.32),
         ),
       ),
     );

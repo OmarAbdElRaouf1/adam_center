@@ -2,7 +2,8 @@ import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/features/category_products/presentation/widgets/category_products_grid.dart';
 import 'package:the_one_test/features/category_products/presentation/widgets/product_sort.dart';
-import 'package:the_one_test/features/home/presentation/widgets/store_breadcrumb.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_header.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 
@@ -45,16 +46,10 @@ class _MoreProductsGridViewState extends State<MoreProductsGridView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    StoreBreadcrumb(current: widget.title),
-                    Gap(14.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Text(
-                        widget.title,
-                        style: TextStyle(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Reveal(
+                      child: StorePageTitle(
+                        title: widget.title,
+                        parent: widget.title,
                       ),
                     ),
                     Gap(16.h),

@@ -10,7 +10,10 @@ import 'package:the_one_test/features/cart/presentation/manager/cart_bloc/cart_b
 
 import 'package:the_one_test/features/category_products/presentation/manager/category_bloc/category_bloc.dart';
 
+import 'package:the_one_test/features/favorites/presentation/views/favorites_view.dart';
+import 'package:the_one_test/features/home/presentation/views/categories_view.dart';
 import 'package:the_one_test/features/home/presentation/views/home_view.dart';
+import 'package:the_one_test/features/home/presentation/views/search_view.dart';
 
 import '../widgets/app_drawer.dart';
 import '../widgets/home_bottom_nav_bar.dart';
@@ -25,6 +28,9 @@ class RootView extends StatefulWidget {
 
   static bool isRootRoute(Route<dynamic> route) => _routes.contains(route);
 
+  /// The selected bottom-nav tab (see openStoreTab).
+  static final tab = ValueNotifier<HomeTab>(HomeTab.home);
+
   @override
   State<RootView> createState() => _RootViewState();
 }
@@ -33,9 +39,20 @@ class _RootViewState extends State<RootView> {
   DateTime? _lastBackPressTime;
   Route<dynamic>? _route;
 
+  // Tabs are built the first time they're opened, then kept alive.
+  final _visited = <HomeTab>{HomeTab.home};
+
+  Widget _tabPage(HomeTab tab) => switch (tab) {
+    HomeTab.home => const HomeView(),
+    HomeTab.favorites => const FavoritesView(embedded: true),
+    HomeTab.categories => const CategoriesView(embedded: true),
+    HomeTab.search => const SearchView(embedded: true),
+  };
+
   @override
   void initState() {
     super.initState();
+    RootView.tab.value = HomeTab.home;
 
     // Fetch cart once when RootView is initialized.
     getIt<CartBloc>().add(const FetchCartItems());
@@ -59,6 +76,11 @@ class _RootViewState extends State<RootView> {
   }
 
   void _handleBack(BuildContext context) {
+    // Back on another tab returns to Home first.
+    if (RootView.tab.value != HomeTab.home) {
+      RootView.tab.value = HomeTab.home;
+      return;
+    }
     final now = DateTime.now();
 
     if (_lastBackPressTime == null ||
@@ -87,13 +109,28 @@ class _RootViewState extends State<RootView> {
         onPopInvokedWithResult: (didPop, result) {
           _handleBack(context);
         },
-        child: Scaffold(
-          extendBody: true,
-          drawer: const AppDrawer(),
-          body: const HomeView(),
-          floatingActionButton: const HomeChatButton(),
-          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-          bottomNavigationBar: const HomeBottomNavBar(current: HomeTab.home),
+        child: ValueListenableBuilder<HomeTab>(
+          valueListenable: RootView.tab,
+          builder: (context, tab, _) {
+            _visited.add(tab);
+            return Scaffold(
+              extendBody: true,
+              drawer: const AppDrawer(),
+              body: IndexedStack(
+                index: HomeTab.values.indexOf(tab),
+                children: [
+                  for (final t in HomeTab.values)
+                    _visited.contains(t)
+                        ? _tabPage(t)
+                        : const SizedBox.shrink(),
+                ],
+              ),
+              floatingActionButton: const HomeChatButton(),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.endFloat,
+              bottomNavigationBar: HomeBottomNavBar(current: tab),
+            );
+          },
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class PriceRow extends StatelessWidget {
   const PriceRow({
@@ -15,10 +16,11 @@ class PriceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final style = TextStyle(
-      fontSize: emphasized ? 22.sp : 16.sp,
-      fontWeight: emphasized ? FontWeight.w600 : FontWeight.w400,
-      color: emphasized ? AppColors.primaryColor.withValues(alpha: 0.85) : null,
+      fontSize: emphasized ? 20.sp : 14.5.sp,
+      fontWeight: emphasized ? FontWeight.w800 : FontWeight.w500,
+      color: emphasized ? palette.ink : palette.muted,
     );
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 6.h),
@@ -28,7 +30,9 @@ class PriceRow extends StatelessWidget {
           Text(label, style: style),
           Text(
             context.localizeDigits('${value.toStringAsFixed(2)} ${'EGP'.tr()}'),
-            style: style,
+            style: style.copyWith(
+              color: emphasized ? palette.gold : palette.ink,
+            ),
           ),
         ],
       ),

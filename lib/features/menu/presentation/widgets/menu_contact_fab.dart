@@ -1,5 +1,6 @@
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class MenuContactFab extends StatefulWidget {
   const MenuContactFab({super.key});
@@ -19,7 +20,7 @@ class _MenuContactFabState extends State<MenuContactFab> {
         if (_expanded) ...[
           SubActionButton(
             icon: Icons.phone,
-            color: AppColors.primaryColor,
+            color: context.palette.gold,
             onTap: () {},
           ),
           Gap(10.h),
@@ -31,7 +32,7 @@ class _MenuContactFabState extends State<MenuContactFab> {
           Gap(10.h),
         ],
         Material(
-          color: AppColors.primaryColor,
+          color: context.palette.gold,
           shape: const CircleBorder(),
           elevation: 4,
           child: InkWell(

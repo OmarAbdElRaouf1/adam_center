@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 class AccountInfoFields extends StatelessWidget {
   const AccountInfoFields({
@@ -18,33 +19,39 @@ class AccountInfoFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _AccountInfoField(
-          hintText: 'First Name'.tr(),
-          icon: Icons.person_outline,
-          controller: firstNameController,
-        ),
-        Gap(12.h),
-        _AccountInfoField(
-          hintText: 'Last Name'.tr(),
-          icon: Icons.person_outline,
-          controller: lastNameController,
-        ),
-        Gap(12.h),
-        _AccountInfoField(
-          hintText: 'Phone'.tr(),
-          icon: Icons.phone_outlined,
-          controller: phoneController,
-        ),
-        Gap(12.h),
-        _AccountInfoField(
-          hintText: 'Email'.tr(),
-          icon: Icons.email_outlined,
-          controller: emailController,
-        ),
-      ],
+    final fields = [
+      ('First Name'.tr(), Icons.person_outline_rounded, firstNameController),
+      ('Last Name'.tr(), Icons.badge_outlined, lastNameController),
+      ('Phone'.tr(), Icons.phone_outlined, phoneController),
+      ('Email'.tr(), Icons.alternate_email_rounded, emailController),
+    ];
+    final palette = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: palette.border.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < fields.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                indent: 64.w,
+                color: palette.border.withValues(alpha: 0.6),
+              ),
+            Reveal(
+              index: i,
+              child: _AccountInfoField(
+                hintText: fields[i].$1,
+                icon: fields[i].$2,
+                controller: fields[i].$3,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -65,27 +72,41 @@ class _AccountInfoField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = controller.text;
+    final palette = context.palette;
 
-    return Container(
-      height: 56.h,
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.badge.r),
-      ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Row(
         children: [
-          Icon(icon, size: 22.sp, color: AppColors.primaryColor),
+          Container(
+            width: 36.w,
+            height: 36.w,
+            decoration: BoxDecoration(
+              color: palette.goldSoft,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(icon, size: 18.sp, color: palette.gold),
+          ),
           Gap(12.w),
           Expanded(
-            child: Text(
-              value.isEmpty ? hintText : value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15.sp,
-                color: value.isEmpty ? Colors.grey.shade400 : null,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hintText,
+                  style: TextStyle(fontSize: 11.5.sp, color: palette.muted),
+                ),
+                Text(
+                  value.isEmpty ? '—' : value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: palette.ink,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

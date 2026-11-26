@@ -73,6 +73,8 @@ dependencies:
   shared_preferences: ^2.5.5
   pull_to_refresh: ^2.0.0
   font_awesome_flutter: ^11.0.0
+  lottie: ^3.3.1
+  video_player: ^2.14.1
 
 dev_dependencies:
   build_runner: ^2.4.11
@@ -103,6 +105,7 @@ flutter:
     - assets/icons/
     - assets/translations/
     - assets/images/
+    - assets/lottie/
 
   fonts:
     - family: Cairo

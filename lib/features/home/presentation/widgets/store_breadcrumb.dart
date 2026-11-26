@@ -1,48 +1,54 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 
 /// "Home › Current page" trail; tapping Home pops back to the root.
 class StoreBreadcrumb extends StatelessWidget {
-  const StoreBreadcrumb({super.key, this.current});
+  const StoreBreadcrumb({super.key, this.current, this.padding});
 
   final String? current;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
-    final chevron = Icon(
-      context.isArabic
-          ? Icons.chevron_left_rounded
-          : Icons.chevron_right_rounded,
-      size: 18.sp,
-      color: Colors.grey,
+    final palette = context.palette;
+    final style = TextStyle(
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.3,
     );
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: padding ?? EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
         children: [
-          GestureDetector(
+          Pressable(
             onTap: () => popToStoreRoot(context),
-            child: Text(
-              'Home'.tr(),
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: AppColors.primaryColor.withValues(alpha: 0.7),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.home_rounded, size: 15.sp, color: palette.gold),
+                Gap(4.w),
+                Text('Home'.tr(), style: style.copyWith(color: palette.gold)),
+              ],
             ),
           ),
-          Gap(6.w),
-          chevron,
           if (current != null) ...[
-            Gap(6.w),
+            Gap(4.w),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 16.sp,
+              color: palette.subtle,
+            ),
+            Gap(4.w),
             Flexible(
               child: Text(
                 current!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
+                style: style.copyWith(color: palette.muted),
               ),
             ),
           ],

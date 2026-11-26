@@ -31,6 +31,7 @@ class ProductBloc extends Bloc<ProductEvent, BaseState<ItemModel>> {
           _fetch(emit, productDatasource.getBiggestDiscountProducts()),
     );
     on<GetSuggestedProductsEvent>(_onSuggested);
+    on<GetSimilarProductsEvent>(_onSimilar);
     on<GetSearchResultsEvent>(_onSearch);
   }
 
@@ -99,6 +100,49 @@ class ProductBloc extends Bloc<ProductEvent, BaseState<ItemModel>> {
       emit,
       results,
       transform: (items) => (items..shuffle()).take(_maxSuggestions).toList(),
+    );
+  }
+
+  static const _maxSimilar = 20;
+
+  Future<void> _onSimilar(
+    GetSimilarProductsEvent event,
+    Emitter<BaseState<ItemModel>> emit,
+  ) async {
+    emit(state.copyWith(status: Status.loading, errorMessage: null));
+
+    final categoryId = event.categoryId;
+    final results = await Future.wait([
+      if (categoryId != null)
+        productDatasource.getProductsByCategory(categoryId: categoryId),
+      productDatasource.getNewProducts(),
+      productDatasource.getBestSellers(),
+      productDatasource.getBiggestDiscountProducts(),
+    ]);
+
+    final sameCategoryIds = categoryId == null
+        ? const <int>{}
+        : results.first.fold(
+            (_) => const <int>{},
+            (items) => items.map((item) => item.productId).toSet(),
+          );
+
+    _emitMerged(
+      emit,
+      results,
+      transform: (items) {
+        final others = <ItemModel>[];
+        final sameCategory = <ItemModel>[];
+        for (final item in items) {
+          if (item.productId == event.excludeProductId) continue;
+          (sameCategoryIds.contains(item.productId) ? sameCategory : others)
+              .add(item);
+        }
+        return [
+          ...sameCategory,
+          ...(others..shuffle()),
+        ].take(_maxSimilar).toList();
+      },
     );
   }
 

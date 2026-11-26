@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart' hide CustomTextFormField;
 import 'package:the_one_test/core/widgets/widgets/custom_text_field.dart';
 import 'package:the_one_test/core/widgets/widgets/validators.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class SignupCredentialsFields extends StatelessWidget {
   const SignupCredentialsFields({
@@ -33,8 +34,8 @@ class SignupCredentialsFields extends StatelessWidget {
           prefixIcon: Icons.person,
           controller: firstNameController,
           validator: Validators.firstNameValidator,
-          borderColor: Colors.grey.shade300,
-          prefixIconColor: AppColors.primaryColor,
+          borderColor: context.palette.border,
+          prefixIconColor: context.palette.gold,
         ),
 
         Gap(16.h),
@@ -44,8 +45,8 @@ class SignupCredentialsFields extends StatelessWidget {
           prefixIcon: Icons.person,
           controller: lastNameController,
           validator: Validators.lastNameValidator,
-          borderColor: Colors.grey.shade300,
-          prefixIconColor: AppColors.primaryColor,
+          borderColor: context.palette.border,
+          prefixIconColor: context.palette.gold,
         ),
 
         Gap(16.h),
@@ -60,8 +61,8 @@ class SignupCredentialsFields extends StatelessWidget {
           keyboardType: TextInputType.phone,
           validator: Validators.phoneNumberValidator,
           controller: phoneController,
-          borderColor: Colors.grey.shade300,
-          prefixIconColor: AppColors.primaryColor,
+          borderColor: context.palette.border,
+          prefixIconColor: context.palette.gold,
         ),
 
         Gap(16.h),
@@ -71,8 +72,8 @@ class SignupCredentialsFields extends StatelessWidget {
           prefixIcon: Icons.email,
           controller: emailController,
           validator: Validators.emailValidator,
-          borderColor: Colors.grey.shade300,
-          prefixIconColor: AppColors.primaryColor,
+          borderColor: context.palette.border,
+          prefixIconColor: context.palette.gold,
         ),
 
         Gap(16.h),
@@ -81,7 +82,7 @@ class SignupCredentialsFields extends StatelessWidget {
           controller: passwordController,
           hintText: 'Password'.tr(),
           validator: Validators.passwordValidator,
-          borderColor: Colors.grey.shade300,
+          borderColor: context.palette.border,
         ),
         Gap(16.h),
 
@@ -92,7 +93,7 @@ class SignupCredentialsFields extends StatelessWidget {
             value: value,
             Password: passwordController.text,
           ),
-          borderColor: Colors.grey.shade300,
+          borderColor: context.palette.border,
         ),
       ],
     );

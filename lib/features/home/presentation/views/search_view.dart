@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/core/models/item_model.dart';
-import 'package:the_one_test/core/widgets/failure_widget.dart';
 import 'package:the_one_test/features/auth/presentation/widgets/custom_search_field.dart';
 import 'package:the_one_test/features/category_products/data/models/item_model_x.dart';
 import 'package:the_one_test/features/category_products/presentation/manager/category_bloc/category_bloc.dart';
@@ -11,18 +10,24 @@ import 'package:the_one_test/features/category_products/presentation/widgets/cat
 import 'package:the_one_test/features/category_products/presentation/widgets/category_products_grid.dart';
 import 'package:the_one_test/features/category_products/presentation/widgets/product_sort.dart';
 import 'package:the_one_test/features/home/presentation/views/barcode_scanner_view.dart';
+import 'package:the_one_test/features/home/presentation/views/root_view.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_bottom_nav_bar.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_section_title.dart';
-import 'package:the_one_test/features/home/presentation/widgets/store_breadcrumb.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_button.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_header.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_pull_to_refresh.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_feedback.dart';
 
 class SearchView extends StatelessWidget {
-  const SearchView({super.key, this.initialQuery});
+  const SearchView({super.key, this.initialQuery, this.embedded = false});
 
   /// Pre-fills the field and searches right away (e.g. a scanned barcode).
   final String? initialQuery;
+
+  /// Built as a tab inside RootView (see StoreScaffold.embedded).
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +39,16 @@ class SearchView extends StatelessWidget {
               getIt<CategoryBloc>()..add(const GetMainCategoriesEvent()),
         ),
       ],
-      child: _SearchViewBody(initialQuery: initialQuery),
+      child: _SearchViewBody(initialQuery: initialQuery, embedded: embedded),
     );
   }
 }
 
 class _SearchViewBody extends StatefulWidget {
-  const _SearchViewBody({this.initialQuery});
+  const _SearchViewBody({this.initialQuery, this.embedded = false});
 
   final String? initialQuery;
+  final bool embedded;
 
   @override
   State<_SearchViewBody> createState() => _SearchViewBodyState();
@@ -57,6 +63,7 @@ class _SearchViewBodyState extends State<_SearchViewBody> {
   final _suggestionsBloc = getIt<ProductBloc>()
     ..add(const GetSuggestedProductsEvent());
   Timer? _debounce;
+  final _focusNode = FocusNode();
   ProductSort _sort = ProductSort.newest;
 
   bool get _hasQuery => _controller.text.trim().isNotEmpty;
@@ -65,11 +72,22 @@ class _SearchViewBodyState extends State<_SearchViewBody> {
   void initState() {
     super.initState();
     if (_hasQuery) _dispatchSearch(_controller.text);
+    if (widget.embedded) RootView.tab.addListener(_onTabChanged);
+  }
+
+  // As a tab: put the cursor in the field whenever the tab is opened.
+  void _onTabChanged() {
+    if (RootView.tab.value != HomeTab.search) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
   @override
   void dispose() {
+    RootView.tab.removeListener(_onTabChanged);
     _debounce?.cancel();
+    _focusNode.dispose();
     _controller.dispose();
     _suggestionsBloc.close();
     super.dispose();
@@ -131,6 +149,7 @@ class _SearchViewBodyState extends State<_SearchViewBody> {
   Widget build(BuildContext context) {
     return StoreScaffold(
       currentTab: HomeTab.search,
+      embedded: widget.embedded,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Column(
@@ -145,23 +164,23 @@ class _SearchViewBodyState extends State<_SearchViewBody> {
               ),
               bottom: CustomSearchField(
                 controller: _controller,
-                autofocus: widget.initialQuery == null,
+                focusNode: _focusNode,
+                autofocus: widget.initialQuery == null && !widget.embedded,
                 onChanged: _onChanged,
                 onClear: _onClear,
-                suffix: IconButton(
-                  icon: Icon(Icons.qr_code_scanner_rounded, size: 22.sp),
-                  padding: EdgeInsets.zero,
-                  style: IconButton.styleFrom(
-                    minimumSize: Size(40.w, 40.h),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                suffix: Padding(
+                  padding: EdgeInsetsDirectional.only(end: 6.w),
+                  child: StoreIconButton(
+                    icon: Icons.qr_code_scanner_rounded,
+                    size: 38,
+                    iconSize: 19,
+                    color: context.palette.gold,
+                    background: context.palette.goldSoft,
+                    onTap: _onScanTap,
                   ),
-                  color: AppColors.primaryColor,
-                  onPressed: _onScanTap,
                 ),
               ),
             ),
-            Gap(16.h),
-            StoreBreadcrumb(current: 'Search'.tr()),
             Expanded(
               // Builder: body context, so the bottom inset includes the nav.
               child: Builder(
@@ -190,7 +209,7 @@ class _SearchViewBodyState extends State<_SearchViewBody> {
           return CategoryProductGridShimmer(padding: padding);
         }
         if (state.isFailure) {
-          return FailureWidget(
+          return StoreFailure(
             state: state,
             errorMessage: state.errorMessage ?? '',
             onRetry: () => _dispatchSearch(_controller.text),
@@ -240,7 +259,6 @@ class _SuggestedProducts extends StatelessWidget {
             Gap(24.h),
             HomeSectionTitle(
               title: 'Suggested for you'.tr(),
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
               actionLabel: 'Shuffle'.tr(),
               onAction: _reload,
             ),
@@ -256,7 +274,7 @@ class _SuggestedProducts extends StatelessWidget {
                   );
                 }
                 if (state.isFailure) {
-                  return FailureWidget(
+                  return StoreFailure(
                     state: state,
                     errorMessage: state.errorMessage ?? '',
                     onRetry: _reload,
@@ -284,54 +302,56 @@ class _SearchHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card.r),
-        boxShadow: AppShadows.card(context),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44.w,
-            height: 44.w,
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
+    final palette = context.palette;
+    return Reveal(
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 20.w),
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          gradient: palette.nightGradient,
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 46.w,
+              height: 46.w,
+              decoration: BoxDecoration(
+                gradient: palette.accentGradient,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.manage_search_rounded,
+                color: palette.onAccent,
+                size: 24.sp,
+              ),
             ),
-            child: Icon(
-              Icons.manage_search_rounded,
-              color: AppColors.primaryColor,
-              size: 24.sp,
-            ),
-          ),
-          Gap(12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Looking for something?'.tr(),
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryColor,
+            Gap(14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Looking for something?'.tr(),
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
-                Gap(2.h),
-                Text(
-                  'Search by product name, category or barcode'.tr(),
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: Colors.grey.shade600,
+                  Gap(2.h),
+                  Text(
+                    'Search by product name, category or barcode'.tr(),
+                    style: TextStyle(
+                      fontSize: 12.5.sp,
+                      color: Colors.white.withValues(alpha: 0.65),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,14 +1,19 @@
+import 'dart:ui' as ui;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/features/cart/data/models/cart_model.dart';
 import 'package:the_one_test/features/cart/presentation/manager/cart_bloc/cart_bloc.dart';
+import 'package:the_one_test/features/cart/presentation/widgets/cart_flight.dart';
 import 'package:the_one_test/features/cart/presentation/views/cart_view.dart';
-import 'package:the_one_test/features/favorites/presentation/views/favorites_view.dart';
-import 'package:the_one_test/features/home/presentation/views/categories_view.dart';
-import 'package:the_one_test/features/home/presentation/views/search_view.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_header.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 
 enum HomeTab { home, favorites, categories, search }
 
+/// Floating frosted dock: four tabs around a raised gold cart button. The
+/// active tab grows a gold pill with its label.
 class HomeBottomNavBar extends StatelessWidget {
   const HomeBottomNavBar({super.key, this.current});
 
@@ -19,52 +24,81 @@ class HomeBottomNavBar extends StatelessWidget {
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
-  void _open(BuildContext context, HomeTab tab, Widget page) {
-    if (tab != current) _push(context, page);
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom * 0.5,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(36.r)),
-        boxShadow: AppShadows.card(context),
+    final palette = context.palette;
+    final dark = context.isDarkMode;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final dock = dark ? palette.surface : palette.cta;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16.w,
+        0,
+        16.w,
+        safeBottom > 0 ? safeBottom * 0.6 : 14.h,
       ),
       child: SizedBox(
-        height: 76.h,
-        child: Row(
+        height: 86.h,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.none,
           children: [
-            _NavIcon(
-              icon: current == HomeTab.home
-                  ? Icons.home_rounded
-                  : Icons.home_outlined,
-              isActive: current == HomeTab.home,
-              onTap: () => popToStoreRoot(context),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(30.r),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  height: 70.h,
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                  decoration: BoxDecoration(
+                    color: dock.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(30.r),
+                    border: Border.all(
+                      color: palette.goldLight.withValues(
+                        alpha: dark ? 0.16 : 0.14,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      _NavItem(
+                        icon: Icons.home_outlined,
+                        activeIcon: Icons.home_rounded,
+                        label: 'Home Tab'.tr(),
+                        active: current == HomeTab.home,
+                        onTap: () => openStoreTab(context, HomeTab.home),
+                      ),
+                      _NavItem(
+                        icon: Icons.grid_view_outlined,
+                        activeIcon: Icons.grid_view_rounded,
+                        label: 'Categories'.tr(),
+                        active: current == HomeTab.categories,
+                        onTap: () => openStoreTab(context, HomeTab.categories),
+                      ),
+                      SizedBox(width: 72.w),
+                      _NavItem(
+                        icon: Icons.favorite_border_rounded,
+                        activeIcon: Icons.favorite_rounded,
+                        label: 'Favorites'.tr(),
+                        active: current == HomeTab.favorites,
+                        onTap: () => openStoreTab(context, HomeTab.favorites),
+                      ),
+                      _NavItem(
+                        icon: Icons.search_rounded,
+                        activeIcon: Icons.manage_search_rounded,
+                        label: 'Search'.tr(),
+                        active: current == HomeTab.search,
+                        onTap: () => openStoreTab(context, HomeTab.search),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            _NavIcon(
-              icon: Icons.favorite_border_rounded,
-              color: _tint,
-              isActive: current == HomeTab.favorites,
-              onTap: () =>
-                  _open(context, HomeTab.favorites, const FavoritesView()),
-            ),
-            Expanded(
+            Positioned(
+              top: 0,
               child: _CartButton(onTap: () => _push(context, const CartView())),
-            ),
-            _NavIcon(
-              icon: Icons.grid_view_outlined,
-              isActive: current == HomeTab.categories,
-              onTap: () =>
-                  _open(context, HomeTab.categories, const CategoriesView()),
-            ),
-            _NavIcon(
-              icon: Icons.search_rounded,
-              isActive: current == HomeTab.search,
-              onTap: () => _open(context, HomeTab.search, const SearchView()),
             ),
           ],
         ),
@@ -73,32 +107,84 @@ class HomeBottomNavBar extends StatelessWidget {
   }
 }
 
-/// Soft brand tint used for the active icon, the heart and the cart circle.
-final Color _tint = AppColors.primaryColor.withValues(alpha: 0.55);
-
-class _NavIcon extends StatelessWidget {
-  const _NavIcon({
+class _NavItem extends StatelessWidget {
+  const _NavItem({
     required this.icon,
-    this.onTap,
-    this.isActive = false,
-    this.color,
+    required this.activeIcon,
+    required this.label,
+    required this.active,
+    required this.onTap,
   });
 
   final IconData icon;
-  final VoidCallback? onTap;
-  final bool isActive;
-  final Color? color;
+  final IconData activeIcon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final idle = Colors.white.withValues(alpha: 0.55);
+
     return Expanded(
-      child: InkResponse(
+      child: Pressable(
         onTap: onTap,
-        radius: 28.r,
-        child: Icon(
-          icon,
-          size: 30.sp,
-          color: isActive ? _tint : color ?? Colors.grey.shade400,
+        scale: 0.88,
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: StoreMotion.medium,
+                curve: StoreMotion.curve,
+                padding: EdgeInsets.symmetric(
+                  horizontal: active ? 16.w : 8.w,
+                  vertical: 6.h,
+                ),
+                decoration: BoxDecoration(
+                  color: active
+                      ? palette.goldLight.withValues(alpha: 0.16)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: AnimatedSwitcher(
+                  duration: StoreMotion.fast,
+                  transitionBuilder: (child, animation) =>
+                      ScaleTransition(scale: animation, child: child),
+                  child: Icon(
+                    active ? activeIcon : icon,
+                    key: ValueKey(active),
+                    size: 24.sp,
+                    color: active ? palette.goldLight : idle,
+                  ),
+                ),
+              ),
+              AnimatedSize(
+                duration: StoreMotion.medium,
+                curve: StoreMotion.curve,
+                child: active
+                    ? Padding(
+                        padding: EdgeInsets.only(top: 3.h),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w700,
+                            color: palette.goldLight,
+                            height: 1.1,
+                          ),
+                        ),
+                      )
+                    : const SizedBox(width: double.infinity),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -112,62 +198,52 @@ class _CartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 62.w,
-              height: 62.w,
-              decoration: BoxDecoration(color: _tint, shape: BoxShape.circle),
-              child: Icon(
-                Icons.shopping_cart_outlined,
-                color: Colors.white,
-                size: 32.sp,
-              ),
-            ),
-            PositionedDirectional(
-              top: 2.h,
-              end: 0,
-              child: BlocBuilder<CartBloc, BaseState<CartItemModel>>(
-                bloc: getIt<CartBloc>(),
-                builder: (context, state) {
-                  final count = state.items.fold<int>(
-                    0,
-                    (sum, item) => sum + item.salesQuantity,
-                  );
-
-                  if (count == 0) return const SizedBox.shrink();
-
-                  return Container(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
-                    constraints: BoxConstraints(
-                      minWidth: 20.w,
-                      minHeight: 20.w,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        context.localizeDigits(count.toString()),
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.sp,
-                          height: 1,
-                        ),
+    final palette = context.palette;
+    return BlocBuilder<CartBloc, BaseState<CartItemModel>>(
+      bloc: getIt<CartBloc>(),
+      builder: (context, state) {
+        final count = cartCount(state);
+        return Pressable(
+          onTap: onTap,
+          scale: 0.88,
+          haptic: true,
+          // Preferred over the header's cart icon when both are on screen.
+          child: CartFlightTarget(
+            priority: 1,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 64.w,
+                  height: 64.w,
+                  decoration: BoxDecoration(
+                    gradient: palette.accentGradient,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: palette.background, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: palette.goldLight.withValues(alpha: 0.45),
+                        blurRadius: 20.r,
+                        offset: Offset(0, 8.h),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    color: palette.onAccent,
+                    size: 27.sp,
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: CountBadge(count: count, size: 20),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

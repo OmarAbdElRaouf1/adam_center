@@ -4,7 +4,9 @@ import 'package:the_one_test/features/category_products/presentation/manager/cat
 import 'package:the_one_test/features/home/presentation/views/barcode_scanner_view.dart';
 import 'package:the_one_test/features/home/presentation/views/search_view.dart';
 import 'package:the_one_test/features/home/presentation/widgets/floating_header_layout.dart';
+import 'package:the_one_test/features/home/presentation/widgets/home_bottom_nav_bar.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 
 import '../widgets/home_view_body.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_pull_to_refresh.dart';
@@ -29,6 +31,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _openSearch({String? query}) {
+    if (query == null) return openStoreTab(context, HomeTab.search);
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => SearchView(initialQuery: query)),

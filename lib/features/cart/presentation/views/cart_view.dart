@@ -1,20 +1,22 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
-import 'package:the_one_test/core/widgets/failure_widget.dart';
 
 import 'package:the_one_test/features/cart/data/models/cart_model.dart';
 import 'package:the_one_test/features/cart/presentation/manager/cart_bloc/cart_bloc.dart';
 import 'package:the_one_test/features/cart/presentation/widgets/cart_checkout_bar.dart';
 import 'package:the_one_test/features/cart/presentation/widgets/cart_delivery_bar.dart';
-import 'package:the_one_test/features/cart/presentation/widgets/cart_empty.dart';
 import 'package:the_one_test/features/cart/presentation/widgets/cart_item_card.dart';
 import 'package:the_one_test/features/home/presentation/widgets/home_chat_button.dart';
-import 'package:the_one_test/features/home/presentation/widgets/store_breadcrumb.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_button.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_header.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 import 'package:the_one_test/features/home/presentation/widgets/text_banner.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_pull_to_refresh.dart';
+import 'package:the_one_test/features/cart/presentation/widgets/cart_empty.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_feedback.dart';
 
 class CartView extends StatefulWidget {
   const CartView({super.key});
@@ -44,7 +46,7 @@ class _CartViewState extends State<CartView> {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'Empty Cart'.tr(),
-              style: TextStyle(color: AppColors.red),
+              style: TextStyle(color: context.palette.danger),
             ),
           ),
         ],
@@ -75,13 +77,11 @@ class _CartViewState extends State<CartView> {
                   builder: (controller) => ListView(
                     controller: controller,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(top: 24.h, bottom: 40.h),
+                    padding: EdgeInsets.only(top: 20.h, bottom: 40.h),
                     children: [
-                      StoreBreadcrumb(current: 'Cart'.tr()),
-                      Gap(24.h),
-                      const TextBanner(),
+                      Reveal(child: StorePageTitle(title: 'Cart'.tr())),
                       if (state.isFailure)
-                        FailureWidget(
+                        StoreFailure(
                           state: state,
                           errorMessage: state.errorMessage ?? '',
                           onRetry: () =>
@@ -91,70 +91,77 @@ class _CartViewState extends State<CartView> {
                         const CartEmpty()
                       else
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          padding: EdgeInsets.symmetric(horizontal: 18.w),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Gap(40.h),
+                              Gap(18.h),
                               Row(
                                 children: [
-                                  Expanded(
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 5.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.palette.goldSoft,
+                                      borderRadius: BorderRadius.circular(20.r),
+                                    ),
                                     child: Text(
                                       context.localizeDigits(
-                                        '${'Cart Contents'.tr()} (${items.length}):',
+                                        '${items.length} ${'Cart Contents'.tr()}',
                                       ),
-                                      style: TextStyle(fontSize: 14.sp),
+                                      style: TextStyle(
+                                        fontSize: 12.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: context.palette.gold,
+                                      ),
                                     ),
                                   ),
-                                  GestureDetector(
+                                  const Spacer(),
+                                  Pressable(
                                     onTap: _confirmClear,
-                                    child: Text(
-                                      'Empty Cart'.tr(),
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        color: AppColors.red,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor: AppColors.red,
-                                      ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.delete_sweep_outlined,
+                                          size: 18.sp,
+                                          color: context.palette.danger,
+                                        ),
+                                        Gap(4.w),
+                                        Text(
+                                          'Empty Cart'.tr(),
+                                          style: TextStyle(
+                                            fontSize: 13.5.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: context.palette.danger,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                               Gap(14.h),
-                              for (final item in items) ...[
-                                CartItemCard(
-                                  key: ValueKey(item.productID),
-                                  item: item,
+                              for (var i = 0; i < items.length; i++) ...[
+                                Reveal(
+                                  key: ValueKey(items[i].productID),
+                                  index: i,
+                                  child: CartItemCard(item: items[i]),
                                 ),
-                                Gap(14.h),
+                                Gap(12.h),
                               ],
-                              Gap(18.h),
+                              Gap(10.h),
                               const CartDeliveryBar(),
-                              Gap(32.h),
-                              SizedBox(
-                                height: 52.h,
-                                child: OutlinedButton(
-                                  onPressed: () => popToStoreRoot(context),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    side: BorderSide(
-                                      color: Colors.grey.shade500,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.chip.r,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'Continue Shopping'.tr(),
-                                    style: TextStyle(fontSize: 17.sp),
-                                  ),
-                                ),
+                              Gap(16.h),
+                              const TextBanner(),
+                              Gap(22.h),
+                              StoreButton(
+                                label: 'Continue Shopping'.tr(),
+                                outlined: true,
+                                onPressed: () => popToStoreRoot(context),
                               ),
-                              Gap(80.h),
+                              Gap(40.h),
                             ],
                           ),
                         ),

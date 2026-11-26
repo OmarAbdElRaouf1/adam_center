@@ -10,7 +10,10 @@ import '../../../../core/helper/helper.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_pull_to_refresh.dart';
 
 class CategoriesView extends StatelessWidget {
-  const CategoriesView({super.key});
+  const CategoriesView({super.key, this.embedded = false});
+
+  /// Built as a tab inside RootView (see StoreScaffold.embedded).
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +22,9 @@ class CategoriesView extends StatelessWidget {
       child: StoreScaffold(
         key: ValueKey(context.locale.languageCode),
         currentTab: HomeTab.categories,
+        embedded: embedded,
         body: FloatingHeaderLayout(
-          header: const StoreHeader(),
+          header: const StoreHeader(action: StoreHeaderCartAction()),
           bodyBuilder: (context, topInset) => StorePullToRefresh(
             topInset: topInset,
             onRefresh: () {

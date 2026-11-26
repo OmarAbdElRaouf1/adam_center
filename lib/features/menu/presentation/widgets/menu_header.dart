@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/features/account/presentation/manager/account_cubit/account_cubit.dart';
 import 'package:the_one_test/features/auth/data/models/user_model.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class MenuHeader extends StatelessWidget {
   const MenuHeader({super.key});
@@ -20,7 +21,7 @@ class MenuHeader extends StatelessWidget {
               width: 48.w,
               height: 48.w,
               decoration: BoxDecoration(
-                color: AppColors.primaryColor,
+                color: context.palette.gold,
                 borderRadius: BorderRadius.circular(AppRadius.badge.r),
                 boxShadow: AppShadows.card(context),
               ),

@@ -9,7 +9,8 @@ import 'package:the_one_test/features/category_products/presentation/widgets/cat
 import 'package:the_one_test/features/category_products/presentation/widgets/category_products_grid.dart';
 import 'package:the_one_test/features/category_products/presentation/widgets/product_sort.dart';
 import 'package:the_one_test/features/home/presentation/widgets/floating_header_layout.dart';
-import 'package:the_one_test/features/home/presentation/widgets/store_breadcrumb.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_category_circles.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_header.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
@@ -113,16 +114,10 @@ class _CategoryProductsBodyState extends State<_CategoryProductsBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                StoreBreadcrumb(current: widget.parentTitle ?? _selected.title),
-                Gap(14.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: Text(
-                    _selected.title,
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
+                Reveal(
+                  child: StorePageTitle(
+                    title: _selected.title,
+                    parent: widget.parentTitle ?? _selected.title,
                   ),
                 ),
                 if (siblings.length > 1) ...[

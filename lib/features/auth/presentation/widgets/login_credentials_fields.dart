@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart' hide CustomTextFormField;
 import 'package:the_one_test/core/widgets/widgets/custom_text_field.dart';
 import 'package:the_one_test/core/widgets/widgets/validators.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class LoginCredentialsFields extends StatelessWidget {
   const LoginCredentialsFields({
@@ -29,8 +30,8 @@ class LoginCredentialsFields extends StatelessWidget {
           prefixIcon: Icons.phone,
           controller: phoneController,
           validator: Validators.phoneNumberValidator,
-          borderColor: Colors.grey.shade300,
-          prefixIconColor: AppColors.primaryColor,
+          borderColor: context.palette.border,
+          prefixIconColor: context.palette.gold,
         ),
 
         Gap(16.h),
@@ -39,7 +40,7 @@ class LoginCredentialsFields extends StatelessWidget {
           validator: Validators.passwordValidator,
           controller: passwordController,
           hintText: 'Password'.tr(),
-          borderColor: Colors.grey.shade300,
+          borderColor: context.palette.border,
         ),
       ],
     );

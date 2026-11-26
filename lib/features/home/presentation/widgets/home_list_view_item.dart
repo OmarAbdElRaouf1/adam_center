@@ -1,60 +1,101 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/cart/presentation/widgets/card_cart_button.dart';
 import 'package:the_one_test/features/favorites/presentation/widgets/favorite_toggle_button.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_network_image.dart';
+import 'package:the_one_test/features/product_details/presentation/views/product_details_view.dart';
 
-/// Product card: swipeable image with page dots, a heart in the corner,
-/// two-line name, price and a full-width "View" button.
+/// Product card: framed photo (swipeable when there are several) with a
+/// discount ribbon and a heart, the name, the price and an add-to-cart
+/// button that turns into a counter ([CardCartButton]). Tapping it opens the product, the photo flying into place.
 class HomeListViewItem extends StatelessWidget {
   const HomeListViewItem({super.key, required this.product, this.onTap});
 
   final Map<String, String> product;
+
+  /// Replaces the default "open the product page".
   final VoidCallback? onTap;
+
+  void _open(BuildContext context, String heroTag) {
+    if (onTap != null) return onTap!();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ProductDetailsView(product: {...product, 'heroTag': heroTag}),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final images = (product['images'] ?? '')
         .split('|')
         .where((image) => image.isNotEmpty)
         .toList();
     if (images.isEmpty) images.add(product['image'] ?? '');
 
-    return GestureDetector(
-      onTap: onTap,
+    // Unique per card on screen: the same product can sit in two sections.
+    final heroTag = 'product-${product['id']}-${identityHashCode(context)}';
+    final discount = productDiscountPercent(product);
+
+    return Pressable(
+      onTap: () => _open(context, heroTag),
       child: Container(
-        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.sheet.r),
-          boxShadow: AppShadows.card(context),
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: palette.border.withValues(alpha: 0.7)),
+          boxShadow: [
+            BoxShadow(
+              color: palette.shadow,
+              blurRadius: 20.r,
+              offset: Offset(0, 8.h),
+            ),
+          ],
         ),
+        padding: EdgeInsets.all(8.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: 0.82,
-                  child: _CardImages(images: images),
+            AspectRatio(
+              aspectRatio: 0.86,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18.r),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Hero(
+                      tag: heroTag,
+                      child: _CardImages(images: images),
+                    ),
+                    if (discount > 0)
+                      PositionedDirectional(
+                        top: 10.h,
+                        start: 10.w,
+                        child: DiscountRibbon(percent: discount),
+                      ),
+                    PositionedDirectional(
+                      top: 8.h,
+                      end: 8.w,
+                      child: FavoriteToggleButton(
+                        productId: int.tryParse(product['id'] ?? '') ?? 0,
+                        initialIsFavorite: product['isFavorite'] == 'true',
+                      ),
+                    ),
+                  ],
                 ),
-                PositionedDirectional(
-                  top: 10.h,
-                  end: 10.w,
-                  child: FavoriteToggleButton(
-                    productId: int.tryParse(product['id'] ?? '') ?? 0,
-                    initialIsFavorite: product['isFavorite'] == 'true',
-                  ),
-                ),
-              ],
+              ),
             ),
             // Expanded + Spacer: the card is stretched to its row's tallest
-            // card (see HomeListView / CategoryProductsGrid), so price and
-            // button sit on the bottom edge and line up across the row no
-            // matter how many lines the name takes.
+            // card (see HomeListView / CategoryProductsGrid), so the price
+            // row lines up across the row whatever the name's length.
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 14.h),
+                padding: EdgeInsets.fromLTRB(6.w, 12.h, 6.w, 4.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -62,36 +103,75 @@ class HomeListViewItem extends StatelessWidget {
                       product['name'] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 15.sp, height: 1.4),
+                      style: TextStyle(
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                        color: palette.ink,
+                      ),
                     ),
                     Gap(10.h),
                     const Spacer(),
-                    ProductPriceText(product: product, fontSize: 18),
-                    Gap(12.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 38.h,
-                      child: FilledButton(
-                        onPressed: onTap,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primaryColor.withValues(
-                            alpha: 0.75,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // Shrinks rather than overflows when the cart
+                        // counter takes the room next to it.
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.bottomStart,
+                            child: ProductPriceText(
+                              product: product,
+                              fontSize: 17,
+                            ),
                           ),
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.zero,
-                          shape: const StadiumBorder(),
                         ),
-                        child: Text(
-                          'View'.tr(),
-                          style: TextStyle(fontSize: 14.sp),
-                        ),
-                      ),
+                        Gap(6.w),
+                        CardCartButton(product: product),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Whole-number discount of [product], 0 when it isn't discounted.
+int productDiscountPercent(Map<String, String> product) {
+  final price = double.tryParse(product['price'] ?? '') ?? 0;
+  final discounted = double.tryParse(product['priceAfterDiscount'] ?? '') ?? 0;
+  if (price <= 0 || discounted <= 0 || discounted >= price) return 0;
+  return ((1 - discounted / price) * 100).round();
+}
+
+/// Small gold "-20%" tag.
+class DiscountRibbon extends StatelessWidget {
+  const DiscountRibbon({super.key, required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        gradient: context.palette.accentGradient,
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Text(
+        context.localizeDigits('-$percent%'),
+        textDirection: TextDirection.ltr,
+        style: TextStyle(
+          fontSize: 11.sp,
+          fontWeight: FontWeight.w800,
+          color: context.palette.onAccent,
+          height: 1.2,
         ),
       ),
     );
@@ -112,6 +192,7 @@ class ProductPriceText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final price = double.tryParse(product['price'] ?? '') ?? 0;
     final discounted =
         double.tryParse(product['priceAfterDiscount'] ?? '') ?? 0;
@@ -123,21 +204,36 @@ class ProductPriceText extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.end,
       spacing: 6.w,
       children: [
-        Text(
-          '${format(hasDiscount ? discounted : price)} ${'EGP'.tr()}',
-          style: TextStyle(
-            fontSize: fontSize.sp,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primaryColor,
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: format(hasDiscount ? discounted : price),
+                style: TextStyle(
+                  fontSize: fontSize.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              TextSpan(
+                text: ' ${'EGP'.tr()}',
+                style: TextStyle(
+                  fontSize: (fontSize * 0.62).sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
+          style: TextStyle(color: palette.gold, height: 1.2),
         ),
         if (hasDiscount)
           Text(
             format(price),
             style: TextStyle(
-              fontSize: (fontSize * 0.65).sp,
-              color: Colors.grey.shade500,
+              fontSize: (fontSize * 0.66).sp,
+              color: palette.subtle,
               decoration: TextDecoration.lineThrough,
+              decorationColor: palette.subtle,
+              height: 1.4,
             ),
           ),
       ],
@@ -159,19 +255,9 @@ class _CardImagesState extends State<_CardImages> {
 
   @override
   Widget build(BuildContext context) {
-    Widget image(String url) => StoreNetworkImage(
-      url: url,
-      placeholder: Container(
-        color: AppColors.primaryColor.withValues(alpha: 0.06),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.image_not_supported_outlined,
-          color: AppColors.primaryColor.withValues(alpha: 0.4),
-        ),
-      ),
-    );
-
-    if (widget.images.length == 1) return image(widget.images.first);
+    if (widget.images.length == 1) {
+      return StoreNetworkImage(url: widget.images.first);
+    }
 
     return Stack(
       alignment: Alignment.bottomCenter,
@@ -179,25 +265,16 @@ class _CardImagesState extends State<_CardImages> {
         PageView.builder(
           itemCount: widget.images.length,
           onPageChanged: (index) => setState(() => _current = index),
-          itemBuilder: (_, index) => image(widget.images[index]),
+          itemBuilder: (_, index) =>
+              StoreNetworkImage(url: widget.images[index]),
         ),
         Padding(
           padding: EdgeInsets.only(bottom: 8.h),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(widget.images.length, (index) {
-              final isActive = index == _current;
-              return Container(
-                margin: EdgeInsets.symmetric(horizontal: 2.w),
-                width: 7.w,
-                height: 7.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isActive ? Colors.white : Colors.transparent,
-                  border: Border.all(color: Colors.white, width: 1.w),
-                ),
-              );
-            }),
+          child: StoreDots(
+            count: widget.images.length,
+            current: _current,
+            activeColor: Colors.white,
+            inactiveColor: Colors.white.withValues(alpha: 0.5),
           ),
         ),
       ],

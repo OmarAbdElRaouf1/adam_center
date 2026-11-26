@@ -1,6 +1,7 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/features/home/presentation/widgets/contact_launcher.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 /// Floating contact button: tapping it unfolds a column of the store's
 /// social / contact links above it.
@@ -16,9 +17,9 @@ class _HomeChatButtonState extends State<HomeChatButton> {
 
   @override
   Widget build(BuildContext context) {
-    final tint = AppColors.primaryColor.withValues(alpha: 0.6);
+    final tint = context.palette.cta;
     Widget fa(FaIconData icon) =>
-        FaIcon(icon, size: 26.sp, color: Colors.white);
+        FaIcon(icon, size: 22.sp, color: Colors.white);
 
     final actions = <_ContactBubble>[
       _ContactBubble(
@@ -46,9 +47,13 @@ class _HomeChatButtonState extends State<HomeChatButton> {
         onTap: () => openWhatsApp(context),
       ),
       _ContactBubble(
-        icon: Icon(Icons.phone_outlined, size: 28.sp, color: Colors.white),
+        icon: Icon(
+          Icons.phone_outlined,
+          size: 23.sp,
+          color: context.palette.onCta,
+        ),
         color: tint,
-        onTap: callContactPhone,
+        onTap: () => callContactPhone(context),
       ),
     ];
 
@@ -71,14 +76,35 @@ class _HomeChatButtonState extends State<HomeChatButton> {
                   : const SizedBox(width: 0),
             ),
           ),
-        _ContactBubble(
-          icon: Icon(
-            _open ? Icons.close_rounded : Icons.forum_outlined,
-            size: 28.sp,
-            color: Colors.white,
-          ),
-          color: tint,
+        Pressable(
           onTap: () => setState(() => _open = !_open),
+          scale: 0.88,
+          haptic: true,
+          child: Container(
+            width: 56.w,
+            height: 56.w,
+            decoration: BoxDecoration(
+              gradient: context.palette.goldGradient,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: context.palette.gold.withValues(alpha: 0.4),
+                  blurRadius: 18.r,
+                  offset: Offset(0, 6.h),
+                ),
+              ],
+            ),
+            child: AnimatedRotation(
+              turns: _open ? 0.125 : 0,
+              duration: StoreMotion.medium,
+              curve: StoreMotion.spring,
+              child: Icon(
+                _open ? Icons.add_rounded : Icons.forum_outlined,
+                size: 27.sp,
+                color: context.palette.onGold,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -100,11 +126,12 @@ class _ContactBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
+      scale: 0.88,
       child: Container(
-        width: 56.w,
-        height: 56.w,
+        width: 50.w,
+        height: 50.w,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: color,

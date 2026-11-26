@@ -5,6 +5,7 @@ import 'package:the_one_test/features/account/presentation/manager/account_cubit
 import 'package:the_one_test/features/account/presentation/widgets/account_header.dart';
 import 'package:the_one_test/features/account/presentation/widgets/account_info_fields.dart';
 import 'package:the_one_test/features/auth/data/models/user_model.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 
 class AccountView extends StatefulWidget {
@@ -53,15 +54,18 @@ class _AccountViewState extends State<AccountView> {
           key: ValueKey(context.locale.languageCode),
           title: 'My Account'.tr(),
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 100.h),
+            padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 100.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AccountHeader(
-                  name: [
-                    user?.englishName,
-                    user?.lastName,
-                  ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
+                Reveal(
+                  child: AccountHeader(
+                    name: [
+                      user?.englishName,
+                      user?.lastName,
+                    ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
+                    subtitle: user?.email,
+                  ),
                 ),
                 Gap(28.h),
                 StoreSectionLabel('Personal Information'.tr()),

@@ -19,7 +19,8 @@ class FetchedBannerSlider extends StatelessWidget {
           if (state.isLoading) {
             return BlockShimmer(
               height: BannerSlider.heightOf(context),
-              borderRadius: BorderRadius.zero,
+              margin: EdgeInsets.symmetric(horizontal: 24.w),
+              borderRadius: BorderRadius.circular(26.r),
             );
           }
           if (state.items.isEmpty) {

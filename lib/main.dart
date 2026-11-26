@@ -9,7 +9,9 @@ import 'package:the_one_test/core/local/user_session_datasource.dart';
 import 'package:the_one_test/core/routing/app_router.dart';
 import 'package:the_one_test/core/routing/routes.dart';
 import 'package:the_one_test/core/services/service_locator/service_locator.dart';
-import 'package:the_one_test/core/theme/app_theme.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
+import 'package:the_one_test/features/home/presentation/widgets/rebuild_on_locale_change.dart';
+import 'package:the_one_test/features/internet/presentation/widgets/no_internet_overlay.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,12 +46,8 @@ class MyApp extends StatelessWidget {
           return BlocBuilder<ThemeBloc, ThemeState>(
             builder: (context, themeState) {
               return MaterialApp(
-                theme: _withStoreFont(AppThemeData.light).copyWith(
-                  // A touch lighter than the core theme's #F3F3F3 so the
-                  // white cards still stand out.
-                  scaffoldBackgroundColor: const Color(0xFFF8F8F8),
-                ),
-                darkTheme: _withStoreFont(AppThemeData.dark),
+                theme: StoreTheme.light,
+                darkTheme: StoreTheme.dark,
                 themeMode: themeState.themeMode,
 
                 localizationsDelegates: context.localizationDelegates,
@@ -60,6 +58,13 @@ class MyApp extends StatelessWidget {
                 navigatorKey: navigatorKey,
 
                 debugShowCheckedModeBanner: false,
+
+                builder: (context, child) => NoInternetOverlay(
+                  child: RebuildOnLocaleChange(
+                    locale: context.locale,
+                    child: child!,
+                  ),
+                ),
 
                 onGenerateRoute: AppRouter().generateRoute,
                 initialRoute: getIt<UserSessionCache>().isLoggedIn()
@@ -73,10 +78,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-/// Cairo (bundled in assets/fonts) over the app themes — text styles that
-/// set no fontFamily of their own inherit it.
-ThemeData _withStoreFont(ThemeData theme) => theme.copyWith(
-  textTheme: theme.textTheme.apply(fontFamily: 'Cairo'),
-  primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: 'Cairo'),
-);

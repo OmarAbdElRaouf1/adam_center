@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
 import 'package:the_one_test/core/bloc/theme_bloc/theme_bloc.dart';
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class MenuThemeToggle extends StatelessWidget {
   const MenuThemeToggle({super.key});
@@ -35,7 +36,7 @@ class MenuThemeToggle extends StatelessWidget {
                     width: context.screenWidth * 0.1,
                     height: context.screenWidth * 0.1,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryColor,
+                      color: context.palette.gold,
                       borderRadius: BorderRadius.circular(AppRadius.badge.r),
                     ),
                     child: AnimatedSwitcher(
@@ -70,7 +71,7 @@ class MenuThemeToggle extends StatelessWidget {
                   ),
                   Switch.adaptive(
                     value: isDark,
-                    activeThumbColor: AppColors.primaryColor,
+                    activeThumbColor: context.palette.gold,
                     onChanged: (_) => toggle(),
                   ),
                 ],

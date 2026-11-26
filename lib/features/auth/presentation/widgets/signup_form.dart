@@ -12,6 +12,7 @@ import 'package:the_one_test/features/auth/presentation/views/login_view.dart';
 import 'package:the_one_test/features/auth/presentation/widgets/auth_switch_link.dart';
 import 'package:the_one_test/features/auth/presentation/widgets/location_dropdowns.dart';
 import 'package:the_one_test/features/auth/presentation/widgets/signup_credentials_fields.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class SignupForm extends StatefulWidget {
   const SignupForm({super.key});
@@ -91,8 +92,8 @@ class _SignupFormState extends State<SignupForm> {
                 hintText: 'Notes on Address'.tr(),
                 validator: Validators.notesOnAddress,
                 controller: notesController,
-                borderColor: Colors.grey.shade300,
-                prefixIconColor: AppColors.primaryColor,
+                borderColor: context.palette.border,
+                prefixIconColor: context.palette.gold,
               ),
 
               Gap(24.h),

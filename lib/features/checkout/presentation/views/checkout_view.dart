@@ -18,6 +18,7 @@ import 'package:the_one_test/features/home/presentation/widgets/store_button.dar
 import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_scaffold.dart';
 import 'package:the_one_test/features/home/presentation/widgets/store_network_image.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
 /// Single-page checkout: contact details, delivery address, order summary,
 /// discount code and totals. Payment is always cash on delivery.
@@ -177,6 +178,7 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
           title: 'Complete Order'.tr(),
           bottomBar: _BottomBar(
             child: StoreButton(
+              icon: Icons.check_circle_outline_rounded,
               label: 'Finish Order'.tr(),
               isLoading: state.isPlacingOrder,
               onPressed: _submit,
@@ -186,15 +188,20 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
             key: _formKey,
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(20.w, 28.h, 20.w, 60.h),
+              padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 60.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _contactSection(),
-                  Gap(40.h),
-                  _addressSection(),
-                  Gap(40.h),
-                  _summarySection(state),
+                  const _PaymentMethodNote(),
+                  Gap(16.h),
+                  Reveal(child: StoreCard(child: _contactSection())),
+                  Gap(16.h),
+                  Reveal(index: 1, child: StoreCard(child: _addressSection())),
+                  Gap(16.h),
+                  Reveal(
+                    index: 2,
+                    child: StoreCard(child: _summarySection(state)),
+                  ),
                 ],
               ),
             ),
@@ -210,14 +217,33 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
       children: [
         Row(
           children: [
-            Expanded(child: _SectionTitle('Contact Information'.tr())),
-            GestureDetector(
+            Expanded(child: _SectionTitle('Contact Information'.tr(), step: 1)),
+            Pressable(
               onTap: _pickSavedAddress,
-              child: Text(
-                'My Addresses'.tr(),
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  decoration: TextDecoration.underline,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: context.palette.goldSoft,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.bookmark_outline_rounded,
+                      size: 15.sp,
+                      color: context.palette.gold,
+                    ),
+                    Gap(4.w),
+                    Text(
+                      'My Addresses'.tr(),
+                      style: TextStyle(
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: context.palette.gold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -260,7 +286,7 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle('Address'.tr()),
+        _SectionTitle('Address'.tr(), step: 2),
         Gap(18.h),
         _FieldLabel('Country'.tr(), required: true),
         Gap(10.h),
@@ -314,7 +340,7 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle('Order Summary'.tr()),
+        _SectionTitle('Order Summary'.tr(), step: 3),
         Gap(18.h),
         BlocBuilder<CartBloc, BaseState<CartItemModel>>(
           bloc: getIt<CartBloc>(),
@@ -339,15 +365,103 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, {required this.step});
 
   final String text;
+  final int step;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(fontSize: 26.sp, fontWeight: FontWeight.w500),
+    final palette = context.palette;
+    return Row(
+      children: [
+        Container(
+          width: 28.w,
+          height: 28.w,
+          decoration: BoxDecoration(
+            gradient: palette.accentGradient,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            context.localizeDigits('$step'),
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w800,
+              color: palette.onAccent,
+            ),
+          ),
+        ),
+        Gap(10.w),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w800,
+              color: palette.ink,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Cash on delivery" — the only payment method.
+class _PaymentMethodNote extends StatelessWidget {
+  const _PaymentMethodNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        gradient: palette.nightGradient,
+        borderRadius: BorderRadius.circular(22.r),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42.w,
+            height: 42.w,
+            decoration: BoxDecoration(
+              gradient: palette.accentGradient,
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Icon(
+              Icons.payments_outlined,
+              color: palette.onAccent,
+              size: 21.sp,
+            ),
+          ),
+          Gap(12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Cash on Delivery'.tr(),
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  'Pay when your order arrives'.tr(),
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    color: Colors.white.withValues(alpha: 0.65),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.verified_rounded, color: palette.goldLight, size: 22.sp),
+        ],
+      ),
     );
   }
 }
@@ -364,12 +478,16 @@ class _FieldLabel extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: text,
-        style: TextStyle(fontSize: 16.sp),
+        style: TextStyle(
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w600,
+          color: context.palette.muted,
+        ),
         children: [
           if (required)
             TextSpan(
               text: ' *',
-              style: TextStyle(color: AppColors.red),
+              style: TextStyle(color: context.palette.danger),
             ),
         ],
       ),
@@ -405,10 +523,12 @@ class _CheckoutField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.chip.r),
-      borderSide: BorderSide(color: color),
-    );
+    final palette = context.palette;
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16.r),
+          borderSide: BorderSide(color: color, width: width),
+        );
 
     return TextFormField(
       controller: controller,
@@ -417,30 +537,30 @@ class _CheckoutField extends StatelessWidget {
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       validator: validator,
-      style: TextStyle(fontSize: 16.sp),
+      style: TextStyle(fontSize: 15.sp, color: context.palette.ink),
       decoration: InputDecoration(
         hint: Text.rich(
           TextSpan(
             text: hint,
-            style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade500),
+            style: TextStyle(fontSize: 15.sp, color: palette.subtle),
             children: [
               if (required)
                 TextSpan(
                   text: ' *',
-                  style: TextStyle(color: AppColors.red),
+                  style: TextStyle(color: context.palette.danger),
                 ),
             ],
           ),
         ),
         filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+        fillColor: readOnly ? palette.surfaceAlt : palette.background,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 17.h),
         suffixIcon: trailing,
-        border: border(Colors.grey.shade300),
-        enabledBorder: border(Colors.grey.shade300),
-        focusedBorder: border(AppColors.primaryColor),
-        errorBorder: border(AppColors.red),
-        focusedErrorBorder: border(AppColors.red),
+        border: border(palette.border),
+        enabledBorder: border(palette.border),
+        focusedBorder: border(palette.gold, 1.6),
+        errorBorder: border(palette.danger),
+        focusedErrorBorder: border(palette.danger, 1.6),
       ),
     );
   }
@@ -457,15 +577,15 @@ class _CountryCode extends StatelessWidget {
       margin: EdgeInsets.all(1.w),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        border: BorderDirectional(
-          start: BorderSide(color: Colors.grey.shade300),
+        color: context.palette.surfaceAlt,
+        borderRadius: BorderRadiusDirectional.horizontal(
+          end: Radius.circular(15.r),
         ),
       ),
       child: Text(
         '🇪🇬  EG +20',
         textDirection: TextDirection.ltr,
-        style: TextStyle(fontSize: 14.sp),
+        style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -478,42 +598,51 @@ class _SummaryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Container(
-      color: AppColors.primaryColor.withValues(alpha: 0.06),
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.image_not_supported_outlined,
-        color: AppColors.primaryColor.withValues(alpha: 0.4),
-      ),
-    );
-
+    final palette = context.palette;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 70.w,
-          height: 70.w,
-          padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.chip.r),
-            child: StoreNetworkImage(
-              url: item.productImage,
-              placeholder: placeholder,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14.r),
+              child: SizedBox.square(
+                dimension: 58.w,
+                child: StoreNetworkImage(url: item.productImage),
+              ),
             ),
-          ),
+            PositionedDirectional(
+              top: -6.h,
+              end: -6.w,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: palette.cta,
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Text(
+                  context.localizeDigits('×${item.salesQuantity}'),
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w800,
+                    color: palette.onCta,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        Gap(12.w),
+        Gap(14.w),
         Expanded(
           child: Text(
-            context.localizeDigits(
-              '${item.productName} (x${item.salesQuantity})',
-            ),
+            context.localizeDigits(item.productName),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 15.sp),
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: palette.ink,
+            ),
           ),
         ),
         Gap(12.w),
@@ -521,7 +650,11 @@ class _SummaryItem extends StatelessWidget {
           context.localizeDigits(
             '${item.total.toStringAsFixed(0)} ${'EGP'.tr()}',
           ),
-          style: TextStyle(fontSize: 15.sp),
+          style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w800,
+            color: palette.ink,
+          ),
         ),
       ],
     );
@@ -538,9 +671,18 @@ class _BottomBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-        boxShadow: AppShadows.raised(context),
+        color: context.palette.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
+        border: Border(
+          top: BorderSide(color: context.palette.border.withValues(alpha: 0.7)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: context.palette.shadow,
+            blurRadius: 30.r,
+            offset: Offset(0, -8.h),
+          ),
+        ],
       ),
       child: SafeArea(top: false, child: child),
     );

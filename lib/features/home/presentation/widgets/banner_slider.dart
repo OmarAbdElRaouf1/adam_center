@@ -1,15 +1,16 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:the_one_test/core/extension/context_extension.dart';
+import 'package:the_one_test/core/helper/helper.dart';
 import 'package:the_one_test/features/home/presentation/widgets/banner_slider_item.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_motion.dart';
 
+/// Rounded hero carousel: the centered banner is full size, its neighbours
+/// peek in slightly smaller; a pill indicator sits under it.
 class BannerSlider extends StatefulWidget {
   const BannerSlider({super.key, required this.banners});
 
   final List<Map<String, String>> banners;
 
-  static double heightOf(BuildContext context) => context.screenWidth * 0.5;
+  static double heightOf(BuildContext context) => context.screenWidth * 0.48;
 
   @override
   State<BannerSlider> createState() => _BannerSliderState();
@@ -20,44 +21,32 @@ class _BannerSliderState extends State<BannerSlider> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.bottomCenter,
+    final many = widget.banners.length > 1;
+
+    return Column(
       children: [
         CarouselSlider(
           options: CarouselOptions(
             height: BannerSlider.heightOf(context),
-            viewportFraction: 1,
-            autoPlay: widget.banners.length > 1,
-            autoPlayInterval: const Duration(seconds: 4),
-            autoPlayAnimationDuration: const Duration(milliseconds: 800),
-            autoPlayCurve: Curves.easeInOut,
-            enableInfiniteScroll: widget.banners.length > 1,
+            viewportFraction: many ? 0.88 : 0.9,
+            enlargeCenterPage: many,
+            enlargeFactor: 0.12,
+            autoPlay: many,
+            autoPlayInterval: const Duration(seconds: 5),
+            autoPlayAnimationDuration: const Duration(milliseconds: 900),
+            autoPlayCurve: Curves.easeInOutCubic,
+            enableInfiniteScroll: many,
+            clipBehavior: Clip.none,
             onPageChanged: (index, _) => setState(() => _current = index),
           ),
           items: widget.banners
               .map((banner) => BannerSliderItem(banner: banner))
               .toList(),
         ),
-        if (widget.banners.length > 1)
-          Padding(
-            padding: EdgeInsets.only(bottom: 12.h),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(widget.banners.length, (index) {
-                final isActive = index == _current;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: EdgeInsets.symmetric(horizontal: 3.w),
-                  width: 8.w,
-                  height: 8.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: isActive ? 1 : 0.5),
-                  ),
-                );
-              }),
-            ),
-          ),
+        if (many) ...[
+          SizedBox(height: 14.h),
+          StoreDots(count: widget.banners.length, current: _current),
+        ],
       ],
     );
   }

@@ -3,6 +3,8 @@ import 'package:gap/gap.dart';
 import 'package:see_more/see_more.dart';
 
 import 'package:the_one_test/core/helper/helper.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
+import 'package:the_one_test/features/home/presentation/widgets/store_page.dart';
 
 class ProductDescriptionSection extends StatelessWidget {
   const ProductDescriptionSection({super.key, required this.description});
@@ -18,10 +20,7 @@ class ProductDescriptionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Description'.tr(),
-          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
-        ),
+        StoreSectionLabel('Description'.tr()),
 
         Gap(10.h),
 
@@ -34,7 +33,7 @@ class ProductDescriptionSection extends StatelessWidget {
           textStyle: TextStyle(
             fontSize: 15.sp,
             height: 1.6,
-            color: Colors.grey.shade700,
+            color: context.palette.muted,
           ),
 
           expandText: 'View More'.tr(),
@@ -87,13 +86,13 @@ class _ToggleText extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
-                color: AppColors.primaryColor,
+                color: context.palette.gold,
               ),
             ),
 
             Gap(2.w),
 
-            Icon(icon, size: 18.sp, color: AppColors.primaryColor),
+            Icon(icon, size: 18.sp, color: context.palette.gold),
           ],
         ),
       ),

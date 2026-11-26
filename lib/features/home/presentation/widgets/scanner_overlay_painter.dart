@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:the_one_test/core/constant/app_colors.dart';
+import 'package:the_one_test/features/home/presentation/theme/store_theme.dart';
 
 class ScannerOverlay extends CustomPainter {
   @override
@@ -22,7 +23,7 @@ class ScannerOverlay extends CustomPainter {
     );
 
     final bracketPaint = Paint()
-      ..color = AppColors.primaryColor
+      ..color = StoreColors.light.gold
       ..strokeWidth = 4.w
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
