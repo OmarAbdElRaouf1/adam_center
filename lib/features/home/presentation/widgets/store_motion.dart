@@ -13,6 +13,29 @@ abstract class StoreMotion {
   static const spring = Curves.easeOutBack;
 }
 
+/// Hero flight for a product photo that is rounded on a card ([cardRadius])
+/// and square edge-to-edge on the product page. The flying copy is drawn
+/// above both pages, outside the card's clip, so without this it flew (and
+/// landed back on the card) with sharp corners; now its corners ease
+/// between the two shapes. Give the same builder to both Heroes.
+HeroFlightShuttleBuilder roundedPhotoFlight(
+  double cardRadius,
+) => (context, animation, direction, fromContext, toContext) {
+  // The product page's photo flies both ways, as with the default.
+  final pageHero =
+      (direction == HeroFlightDirection.push ? toContext : fromContext).widget
+          as Hero;
+  return AnimatedBuilder(
+    animation: animation,
+    // push: 0 → 1 (card → page); pop runs it back 1 → 0.
+    builder: (context, child) => ClipRRect(
+      borderRadius: BorderRadius.circular(cardRadius * (1 - animation.value)),
+      child: child,
+    ),
+    child: pageHero.child,
+  );
+};
+
 /// Fades [child] in while sliding it up a little, the first time it is
 /// built. [index] staggers items of a list (each one starts a beat after
 /// the previous; long lists stop adding delay after a few items).

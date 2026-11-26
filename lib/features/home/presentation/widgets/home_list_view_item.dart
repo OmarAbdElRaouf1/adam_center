@@ -70,6 +70,7 @@ class HomeListViewItem extends StatelessWidget {
                   children: [
                     Hero(
                       tag: heroTag,
+                      flightShuttleBuilder: roundedPhotoFlight(18.r),
                       child: _CardImages(images: images),
                     ),
                     if (discount > 0)

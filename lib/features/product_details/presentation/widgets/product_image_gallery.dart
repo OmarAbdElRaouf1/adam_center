@@ -77,7 +77,12 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
       placeholder: const StoreImagePlaceholder(iconSize: 54),
     );
     if (index == 0 && widget.heroTag != null) {
-      child = Hero(tag: widget.heroTag!, child: child);
+      // Same radius as the card's photo frame (HomeListViewItem).
+      child = Hero(
+        tag: widget.heroTag!,
+        flightShuttleBuilder: roundedPhotoFlight(18.r),
+        child: child,
+      );
     }
     return GestureDetector(onTap: () => _openFullScreen(index), child: child);
   }
