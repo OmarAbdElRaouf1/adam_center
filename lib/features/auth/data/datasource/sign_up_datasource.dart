@@ -8,7 +8,6 @@ abstract interface class SignUpDatasource {
     required String password,
     required String firstName,
     required String lastName,
-    required String email,
     String? notes,
     String? governorateName,
     String? districtName,
@@ -25,7 +24,6 @@ class SignUpDatasourceImpl implements SignUpDatasource {
     required String password,
     required String firstName,
     required String lastName,
-    required String email,
     String? notes,
     String? governorateName,
     String? districtName,
@@ -38,7 +36,9 @@ class SignUpDatasourceImpl implements SignUpDatasource {
         "ArabicName": firstName,
         "EnglishName": firstName,
         "LastName": lastName,
-        "Email": email,
+        // Signup no longer asks for an email; still sent (empty) in case
+        // the backend expects the field.
+        "Email": "",
         if (notes != null && notes.isNotEmpty) "CustomerNotes": notes,
         "RegionName": ?governorateName,
         "DistrictName": ?districtName,

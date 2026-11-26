@@ -12,7 +12,6 @@ class SignupCredentialsFields extends StatelessWidget {
     required this.firstNameController,
     required this.lastNameController,
     required this.phoneController,
-    required this.emailController,
     required this.passwordController,
     required this.confirmPasswordController,
   });
@@ -20,7 +19,6 @@ class SignupCredentialsFields extends StatelessWidget {
   final TextEditingController firstNameController;
   final TextEditingController lastNameController;
   final TextEditingController phoneController;
-  final TextEditingController emailController;
   final TextEditingController passwordController;
   final TextEditingController confirmPasswordController;
 
@@ -61,17 +59,6 @@ class SignupCredentialsFields extends StatelessWidget {
           keyboardType: TextInputType.phone,
           validator: Validators.phoneNumberValidator,
           controller: phoneController,
-          borderColor: context.palette.border,
-          prefixIconColor: context.palette.gold,
-        ),
-
-        Gap(16.h),
-
-        CustomTextFormField(
-          hintText: 'Email'.tr(),
-          prefixIcon: Icons.email,
-          controller: emailController,
-          validator: Validators.emailValidator,
           borderColor: context.palette.border,
           prefixIconColor: context.palette.gold,
         ),

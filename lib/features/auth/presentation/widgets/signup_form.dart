@@ -25,7 +25,6 @@ class _SignupFormState extends State<SignupForm> {
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
@@ -40,7 +39,6 @@ class _SignupFormState extends State<SignupForm> {
     firstNameController.dispose();
     lastNameController.dispose();
     phoneController.dispose();
-    emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     notesController.dispose();
@@ -72,7 +70,6 @@ class _SignupFormState extends State<SignupForm> {
                 firstNameController: firstNameController,
                 lastNameController: lastNameController,
                 phoneController: phoneController,
-                emailController: emailController,
                 passwordController: passwordController,
                 confirmPasswordController: confirmPasswordController,
               ),
@@ -109,7 +106,6 @@ class _SignupFormState extends State<SignupForm> {
                         password: passwordController.text,
                         firstName: firstNameController.text,
                         lastName: lastNameController.text,
-                        email: emailController.text.trim(),
                         notes: notesController.text,
                         governorateName: _selectedGovernorate?.name,
                         districtName: _selectedDistrict?.name,

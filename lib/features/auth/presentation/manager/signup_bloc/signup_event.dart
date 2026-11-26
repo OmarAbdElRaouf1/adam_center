@@ -6,7 +6,6 @@ class SignupEvent extends Equatable {
     required this.password,
     required this.firstName,
     required this.lastName,
-    required this.email,
     this.notes,
     this.governorateName,
     this.districtName,
@@ -16,7 +15,6 @@ class SignupEvent extends Equatable {
   final String phone;
   final String firstName;
   final String lastName;
-  final String email;
   final String? notes;
   final String? governorateName;
   final String? districtName;
@@ -27,7 +25,6 @@ class SignupEvent extends Equatable {
     password,
     firstName,
     lastName,
-    email,
     notes,
     governorateName,
     districtName,

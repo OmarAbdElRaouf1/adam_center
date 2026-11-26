@@ -31,7 +31,6 @@ class SignupBloc extends Bloc<SignupEvent, BaseState<UserModel>> {
       password: event.password,
       firstName: event.firstName,
       lastName: event.lastName,
-      email: event.email,
       notes: event.notes,
       governorateName: event.governorateName,
       districtName: event.districtName,
